@@ -8,10 +8,10 @@ This repository contains a small, local synthetic QA harness for five workflow s
 python3 run_five_cases.py
 ```
 
-The runner uses Python's standard library and temporary SQLite databases. It writes `evidence/expected_actual.json`; the captured console output is stored in `evidence/latest_run.log` when run through `tee` as shown below:
+The runner uses Python's standard library and temporary SQLite databases. Each run writes a fresh `evidence/expected_actual.json`. The captured outputs from this run are also included at the repository root as `expected_actual.json` and `latest_run.log`.
 
 ```sh
-python3 run_five_cases.py 2>&1 | tee evidence/latest_run.log
+python3 run_five_cases.py 2>&1 | tee latest_run.log
 ```
 
 ## What the five cases cover
