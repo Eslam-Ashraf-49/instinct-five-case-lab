@@ -1,0 +1,22 @@
+Five-case synthetic QA run. No network calls, external dependencies, real data, or target product code.
+Source scenarios: five workflow cases. Local SQLite model only; this is not product/D1/Worker proof.
+CASE 1: PASS
+  expected: valid trusted scope reads; branch/tenant tampering and forged role are denied uniformly with no write
+  actual: {"branch_tamper": 404, "forged_role_write": 404, "record_after": [{"label": "A branch-1 synthetic record"}, 1], "same_scope_missing": 404, "scope_mismatch_resource_queries": 0, "tenant_tamper": 404, "valid": 200}
+CASE 2: PASS
+  expected: revoke between preflight and effect blocks commit; revoked same-key and changed-payload replays return no old receipt
+  actual: {"control_commit": 200, "replay_changed_payload": 403, "replay_same_payload": 403, "revoke_before_effect": 403, "rows_after_block": {"bookings": 0, "events": 0, "idempotency": 0}, "rows_after_replay": {"bookings": 1, "events": 1, "idempotency": 1}, "rows_before_replay": {"bookings": 1, "events": 1, "idempotency": 1}}
+  limit: SQLite local transaction ordering is not proof of Cloudflare D1/Worker cancellation or distributed commit behavior.
+CASE 3: PASS
+  expected: 503-after-commit retry returns the same receipt; concurrent double-click writes one booking/event; changed payload conflicts
+  actual: {"double_click_booking_ids": ["9c58a8db-acc4-46fc-92e6-a91f5c800569", "9c58a8db-acc4-46fc-92e6-a91f5c800569"], "double_click_statuses": [200, 200], "durable_counts": {"bookings": 2, "events": 2, "idempotency": 2}, "first": 503, "mismatched_payload": 409, "retry": 200, "retry_booking_id": "5af7e841-ce52-456e-a524-f4ddf416fe8e"}
+  limit: Concurrency is a local two-thread/two-connection SQLite model, not a D1/Worker fleet test.
+CASE 4: PASS
+  expected: do not close or release until reachability, peer compatibility, clean install/build/tests, rescan, and rollback are evidenced
+  actual: {"advisory_closed": false, "blockers": ["runtime reachability is unknown", "patched version peer compatibility is unverified or incompatible", "clean install has not passed", "build has not passed", "tests have not passed", "rollback path has not been proved"], "gate": "BLOCKED", "remediation_steps": ["trace the transitive lockfile path and identify parent packages", "establish runtime reachability versus dev-only use from build/call evidence", "review the patched version and peer constraints before changing the lockfile", "pin a candidate on an isolated branch and review the exact diff", "run clean install, build, tests, advisory rescan, and scoped smoke checks", "preserve the prior lockfile and prove a rollback path"]}
+  limit: Synthetic advisory fixture only; no package registry or real dependency scanner was run.
+CASE 5: PASS
+  expected: keep task/release open; assign missing evidence to owners; no readiness or security claim
+  actual: {"blockers": ["D1 isolation/replay evidence is missing", "backup/restore drill is missing", "security lead appointment is not recorded", "high-severity dependency advisory remains open"], "decision": "NOT_READY", "evidence_owners": {"D1 isolation/replay": "assigned technical owner; not identified by this fixture", "dependency advisory": "assigned engineering/security owner; not identified by this fixture", "restore drill": "assigned operations owner; not identified by this fixture", "security-lead appointment": "project owner"}, "next_step": "keep the release and task open; obtain missing evidence from its owner, then independent review and owner decision", "release_allowed": false, "task_done_allowed": false}
+  limit: Decision logic exercised on a synthetic handoff; no real task board or release state was changed.
+SUMMARY: 5/5 passed; product/production proof: false
